@@ -1,0 +1,55 @@
+/* ============================================================
+   الأنماط العامة - Tailwind + بعض التعديلات الأساسية
+   ============================================================ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-cream font-sans text-charcoal antialiased;
+  }
+  /* إزالة تحديد النص الأزرق المزعج عند الضغط على الموبايل */
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  /* زر أساسي (أحمر) */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand px-6 py-3 font-bold text-white shadow-md transition duration-200 hover:bg-brand-dark hover:shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:shadow-none;
+  }
+  /* زر ثانوي (ذهبي) */
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 font-bold text-charcoal shadow-md transition duration-200 hover:brightness-95 active:scale-95;
+  }
+  /* زر بحدود */
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-brand px-5 py-2.5 font-bold text-brand transition duration-200 hover:bg-brand-light active:scale-95;
+  }
+  /* حقل إدخال */
+  .input {
+    @apply w-full rounded-xl border border-stone-300 bg-white px-4 py-3 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20;
+  }
+  /* كارت أبيض */
+  .card {
+    @apply rounded-2xl bg-white shadow-sm ring-1 ring-stone-200/70;
+  }
+  /* عنوان قسم */
+  .section-title {
+    @apply text-2xl font-black text-charcoal md:text-3xl;
+  }
+}
+
+/* إخفاء شريط التمرير الأفقي (شريط الأقسام) */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
