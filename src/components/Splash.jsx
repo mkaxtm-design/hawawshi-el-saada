@@ -82,7 +82,7 @@ export default function Splash({ onDone, onTrack }) {
 
       <div className="intro__actions">
         <button type="button" className="intro__cta" onClick={open} autoFocus>
-          اضغط هنا عشان تفتح الستارة وتشوف الأصناف
+          اهلاً بيك في السعادة
           {autoOpenSeconds > 0 && phase === 'idle' && <span className="intro__progress" style={{ animationDuration: `${autoOpenSeconds}s`, animationDelay: '0s' }} />}
         </button>
         <button type="button" className="intro__track" onClick={track}>
