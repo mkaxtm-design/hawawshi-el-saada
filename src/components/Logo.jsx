@@ -1,10 +1,12 @@
 // ============================================================
 // اللوجو
-//  - Logo      : اللوجو الأبيض والأسود (logo-mono.png) للهيدر والفوتر.
-//                light=true للخلفيات الداكنة => بيتحول لأبيض نقي بـ (brightness-0 invert).
-//  - ColorLogo : اللوجو الملون (logo-hero.png) للـ Hero وقسم قصتنا.
-//  - LogoMark  : الرغيف المبتسم (SVG) - بيظهر تلقائياً بدل الصورة لو الملف لسه مش موجود.
-// مسارات الصور من src/config/images.js
+//  - Logo      : placement = 'header' | 'footer' | 'intro'
+//                header : logo-mono.png
+//                footer : logo-footer.png  (لو مش موجود => logo-mono.png بالأبيض)
+//                intro  : logo-intro.png   (لو مش موجود => logo-mono.png بالأبيض)
+//  - ColorLogo : اللوجو الملون logo-hero.png (الـ Hero وقسم قصتنا)
+//  - LogoMark  : الرغيف المبتسم (SVG) - بيظهر تلقائياً بدل الصورة لو ملفات اللوجو لسه مش موجودة
+// المسارات من src/config/images.js
 // ============================================================
 import { useState } from 'react';
 import { IMAGES } from '../config/images';
@@ -30,7 +32,15 @@ export function LogoMark({ size = 44, className = '' }) {
   );
 }
 
-// النسخة الاحتياطية (SVG + اسم المطعم)
+// سلسلة الملفات لكل مكان: بنجرب الأول، ولو مش موجود ننتقل للي بعده
+// invert: true => نحوّل اللوجو لأبيض نقي (للخلفيات الداكنة) لأنه logo-mono العام
+const CHAINS = {
+  header: [{ key: 'mono', invert: false }],
+  footer: [{ key: 'footer', invert: false }, { key: 'mono', invert: true }],
+  intro: [{ key: 'intro', invert: false }, { key: 'mono', invert: true }],
+};
+
+// اللوجو بالاسم الاحتياطي (SVG + اسم المطعم)
 function FallbackLogo({ size, light }) {
   return (
     <span className="inline-flex items-center gap-2">
@@ -42,19 +52,21 @@ function FallbackLogo({ size, light }) {
   );
 }
 
-// اللوجو الأبيض/الأسود: size = ارتفاع الصورة بالبكسل
-export default function Logo({ size = 44, light = false }) {
-  const [failed, setFailed] = useState(false);
-  const src = resolveAsset(IMAGES.logos.mono);
-  if (!src || failed) return <FallbackLogo size={size} light={light} />;
+// size = ارتفاع الصورة بالبكسل | light = الخلفية داكنة (للنسخة الاحتياطية فقط)
+export default function Logo({ size = 44, light = false, placement = 'header', className = '' }) {
+  // نستبعد المسارات الفاضية في images.js
+  const chain = (CHAINS[placement] || CHAINS.header).filter((c) => IMAGES.logos[c.key]);
+  const [idx, setIdx] = useState(0);
+  const item = chain[idx];
+  if (!item) return <FallbackLogo size={size} light={light} />; // كل الملفات مش موجودة
+  const src = resolveAsset(IMAGES.logos[item.key]);
   return (
     <img
       src={src}
       alt="حواوشي السعادة"
-      onError={() => setFailed(true)}
+      onError={() => setIdx((i) => i + 1)}
       style={{ height: size }}
-      // في الخلفيات الداكنة: brightness-0 invert => أبيض نقي
-      className={`w-auto object-contain ${light ? 'brightness-0 invert' : ''}`}
+      className={`w-auto object-contain ${item.invert ? 'brightness-0 invert' : ''} ${className}`}
     />
   );
 }

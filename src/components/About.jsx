@@ -40,8 +40,13 @@ export default function About() {
             <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
             <div>
               {branch.address}
-              <a href={branch.mapsUrl} target="_blank" rel="noreferrer" className="block text-sm font-bold text-brand underline">
-                افتح على خرائط جوجل
+              <a
+                href={branch.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 flex w-fit items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-dark active:scale-95"
+              >
+                <MapPin className="h-4 w-4" /> اضغط لفتح اللوكيشن
               </a>
             </div>
           </div>

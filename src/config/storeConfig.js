@@ -12,11 +12,11 @@ export const storeConfig = {
 
   branch: {
     area: 'القاهرة - ألف مسكن', // اسم المنطقة المعروض
-    address: 'ألف مسكن، القاهرة', // عدّل العنوان التفصيلي هنا (شارع/علامة مميزة)
-    // رابط Google Maps للفرع (ضع الرابط الحقيقي لما تجهزه)
-    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Alf+Maskan+Cairo',
-    // كلمات البحث للخريطة المدمجة (تعمل بدون مفتاح API). غيّرها لاسم/عنوان أدق
-    mapsEmbedQuery: 'ألف مسكن القاهرة',
+    address: 'ألف مسكن: شارع عبد المحسن الوسيمي: أمام كوفي شوب الحناوي', // العنوان التفصيلي
+    // رابط Google Maps للفرع (زر "اضغط لفتح اللوكيشن")
+    mapsUrl: 'https://www.google.com/maps/place/489P%2B9JV+%D8%AD%D9%88%D8%A7%D9%88%D8%B4%D9%8A+%D8%A7%D9%84%D8%B3%D8%B9%D8%A7%D8%AF%D8%A9,+Abd+Al+Mohsen+Al+Wasimi,+AZ+Zahraa+WA+Masaken+Al+Helmeyah,+Ain+Shams,+Cairo+Governorate+4542163/data=!4m2!3m1!1s0x14581500127954a1:0xa8a58d004c2bbb4d',
+    // كلمات البحث للخريطة المدمجة (تعمل بدون مفتاح API) - كود الموقع 489P+9JV
+    mapsEmbedQuery: '489P+9JV القاهرة مصر',
   },
 
   contact: {
@@ -33,8 +33,18 @@ export const storeConfig = {
 
   // روابط السوشيال ميديا (اتركها فارغة لإخفاء الأيقونة)
   social: {
-    facebook: '',
-    instagram: '',
+    facebook: 'https://www.facebook.com/people/%D8%AD%D9%88%D8%A7%D9%88%D8%B4%D9%8A-%D8%A7%D9%84%D8%B3%D8%B9%D8%A7%D8%AF%D8%A9/61594515371444/',
+    instagram: 'https://www.instagram.com/hawawshyelsaada',
+    tiktok: 'https://www.tiktok.com/@hawashyelsa3ada',
+  },
+
+  // ---------------------------------------------------------
+  // شاشة الستارة الافتتاحية (للعملاء فقط - لا تظهر في صفحات المطعم)
+  // ---------------------------------------------------------
+  intro: {
+    enabled: true, // false = إلغاء الستارة تماماً
+    autoOpenSeconds: 7, // الستارة بتفتح لوحدها بعد كام ثانية (0 = تفتح بالضغط فقط)
+    oncePerSession: true, // true = تظهر مرة واحدة في كل زيارة (لحد ما يقفل التبويب)
   },
 
   // ---------------------------------------------------------

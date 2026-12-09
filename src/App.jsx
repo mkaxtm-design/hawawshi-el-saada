@@ -1,48 +1,62 @@
 // ============================================================
 // التطبيق الرئيسي: المسارات (Routes) والتخطيط العام
 // المسارات (كلها عبر HashRouter):
-//   /#/                          الصفحة الرئيسية (الأقسام مقفولة)
-//   /#/menu/:categoryId          صفحة قسم (القسم مفتوح + باقي الأقسام تحته مقفولة)
+//   /#/                          الصفحة الرئيسية (+ ستارة الافتتاح أول مرة)
 //   /#/checkout                  إتمام الطلب
 //   /#/track , /#/track/:query   تتبع الطلب (برقم الأوردر أو الموبايل)
 //   /#/manage-order              قائمة طلبات المطعم (بدون هيدر/فوتر)
 //   /#/manage-order/:orderId     تفاصيل طلب للمطعم
 // ============================================================
-import { useEffect } from 'react';
-import { Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
 import CustomizeDrawer from './components/CustomizeDrawer';
 import { FloatingWhatsApp, MobileCartBar, Toast } from './components/FloatingUI';
 import HomePage from './pages/HomePage';
-import CategoryPage from './pages/CategoryPage';
 import CheckoutPage from './pages/CheckoutPage';
 import TrackPage from './pages/TrackPage';
 import ManageOrderPage from './pages/ManageOrderPage';
-import { scrollToY, takeHomeScroll, unlockScroll } from './utils/scroll';
+import Splash from './components/Splash';
+import { useStore } from './context/StoreContext';
+import { storeConfig } from './config/storeConfig';
+import { session } from './utils/storage';
+import { scrollToY, unlockScroll } from './utils/scroll';
 
 // ---------- إدارة التمرير عند تغيير المسار ----------
-//  * أي انتقال: نفك قفل التمرير العالق أولاً.
-//  * الدخول لصفحة جديدة: تمرير فوري لأعلى (مرتين: فوراً وبعد الرسم) بدون أنيميشن.
-//  * الرجوع للرئيسية بزر الرجوع: نرجّع مكان التمرير اللي كان فيه العميل.
-//  * صفحة القسم (/menu/...) بتتحكم في تمريرها بنفسها (CategoryPage).
+// فك أي قفل تمرير عالق + تمرير فوري لأعلى (فوراً وبعد الرسم) بدون أنيميشن
 function ScrollManager() {
   const { pathname } = useLocation();
-  const navType = useNavigationType();
-
   useEffect(() => {
     unlockScroll();
-    if (pathname.startsWith('/menu/')) return undefined; // CategoryPage يتولى الأمر
-
-    const target = pathname === '/' && navType === 'POP' ? takeHomeScroll() : 0;
-    scrollToY(target);
-    const raf = requestAnimationFrame(() => scrollToY(target));
+    scrollToY(0);
+    const raf = requestAnimationFrame(() => scrollToY(0));
     return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
-
   return null;
+}
+
+// ---------- ستارة الافتتاح (للعملاء فقط) ----------
+// بتظهر مرة واحدة في الجلسة عند أول دخول على الرئيسية، والموقع ورا الستارة بيتحمّل عادي
+const INTRO_KEY = 'hs_intro_seen';
+function IntroGate() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { activeOrder } = useStore();
+  const { intro } = storeConfig;
+  const [show, setShow] = useState(() => intro.enabled && pathname === '/' && !(intro.oncePerSession && session.get(INTRO_KEY)));
+
+  if (!show) return null;
+  const finish = () => {
+    session.set(INTRO_KEY, '1');
+    setShow(false);
+  };
+  const track = () => {
+    const id = activeOrder?.id || activeOrder?.orderNumber;
+    navigate(id ? `/track/${id}` : '/track');
+  };
+  return <Splash onDone={finish} onTrack={track} />;
 }
 
 // ---------- التخطيط العام (Layout Route) ----------
@@ -61,6 +75,7 @@ function PublicLayout() {
       <MobileCartBar />
       <FloatingWhatsApp />
       <Toast />
+      <IntroGate />
     </>
   );
 }
@@ -77,7 +92,6 @@ export default function App() {
         {/* الصفحات العامة تحت تخطيط واحد */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
-          <Route path="/menu/:categoryId" element={<CategoryPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/track" element={<TrackPage />} />
           <Route path="/track/:query" element={<TrackPage />} />

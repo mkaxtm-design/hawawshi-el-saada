@@ -2,33 +2,20 @@
 // الشريط العلوي الثابت (Sticky Header)
 // يحتوي: اللوجو + اختيار المنطقة + زر تتبع طلبي + أيقونة السلة (العدد والإجمالي)
 // ============================================================
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, MapPin, PackageSearch, ShoppingBag } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { MapPin, PackageSearch, ShoppingBag } from 'lucide-react';
 import Logo from './Logo';
 import { useStore } from '../context/StoreContext';
 import { formatPrice } from '../utils/helpers';
-import { goBackOrHome } from '../utils/scroll';
 
 export default function Header() {
   const { zones, zoneId, setZoneId, cartCount, cartSubtotal, openCart, activeOrder } = useStore();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const inCategory = pathname.startsWith('/menu/'); // صفحة قسم: نظهر زر الرجوع
 
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200 bg-cream/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5">
         <div className="flex items-center gap-2">
-          {/* زر الرجوع (في صفحة القسم فقط) */}
-          {inCategory && (
-            <button
-              onClick={() => goBackOrHome(navigate)}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white ring-1 ring-stone-200 transition hover:ring-brand active:scale-95"
-              aria-label="رجوع"
-            >
-              <ArrowRight className="h-5 w-5" />
-            </button>
-          )}
           {/* اللوجو */}
           <Link to="/" aria-label="الصفحة الرئيسية">
             <Logo size={40} />

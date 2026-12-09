@@ -1,9 +1,8 @@
 // ============================================================
 // الصفحة الرئيسية: تجميع كل أقسام الموقع بالترتيب
-// Hero ← شريط الأقسام ← الأكثر مبيعاً ← بانر التخصيص ← المنيو (أقسام مقفولة) ← الآراء ← قصتنا
+// Hero ← المنيو (شريط الأقسام + الأصناف تحته) ← الأكثر مبيعاً ← بانر التخصيص ← الآراء ← قصتنا
 // ============================================================
 import Hero from '../components/Hero';
-import CategoryBar from '../components/CategoryBar';
 import BestSellers from '../components/BestSellers';
 import BuildBanner from '../components/BuildBanner';
 import MenuSection from '../components/MenuSection';
@@ -14,10 +13,9 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <CategoryBar />
+      <MenuSection />
       <BestSellers />
       <BuildBanner />
-      <MenuSection />
       <Reviews />
       <About />
     </>

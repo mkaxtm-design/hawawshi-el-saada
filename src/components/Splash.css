@@ -1,0 +1,213 @@
+/* ============================================================
+   شاشة الستارة الافتتاحية (Splash) - تنسيقات مستقلة
+   الألوان: عدّل متغيرات .intro بالأسفل لتغيير لون الستارة والذهبي
+   المراحل (كلاس على العنصر الرئيسي): is-idle ← is-opening (الستارة بتتفتح والموقع بينور) / is-leaving (خروج سريع)
+   ============================================================ */
+.intro {
+  --curtain-dark: #4a070b;
+  --curtain-mid: #7a0f14;
+  --curtain-light: #a8161e;
+  --gold-1: #8a5a08;
+  --gold-2: #f6c453;
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 100;
+  overflow: hidden;
+  direction: ltr; /* الحركة الفيزيائية (يمين/شمال) ثابتة بغض النظر عن اتجاه الصفحة */
+  font-family: Cairo, Tajawal, system-ui, sans-serif;
+  animation: introFade 0.7s ease both;
+}
+@keyframes introFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* الخلفية السوداء مع إضاءة المسرح (بتتلاشى تدريجياً عند الفتح = الموقع "بينور") */
+.intro__bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 38%, rgba(255, 214, 120, 0.16), transparent 70%),
+    radial-gradient(ellipse at 50% 30%, #1c1c1c 0%, #090909 50%, #000 100%);
+}
+
+/* ---------- الستارة (نصفين) ---------- */
+.intro__panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.4%;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 22%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, 0.7) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 14%, rgba(0, 0, 0, 0) 86%, rgba(0, 0, 0, 0.5)),
+    repeating-linear-gradient(90deg, var(--curtain-dark) 0, var(--curtain-mid) 14px, var(--curtain-light) 30px, var(--curtain-mid) 46px, var(--curtain-dark) 60px);
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.55);
+  transition: transform 1.8s cubic-bezier(0.7, 0, 0.2, 1) 0.15s;
+  will-change: transform;
+}
+.intro__panel--l { left: 0; border-right: 2px solid rgba(0, 0, 0, 0.55); }
+.intro__panel--r { right: 0; border-left: 2px solid rgba(0, 0, 0, 0.55); }
+
+/* ---------- القرنيش العلوي (الشريط الذهبي) ---------- */
+.intro__valance {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  z-index: 4;
+  background: linear-gradient(180deg, #2b0306, #5a080d);
+  border-bottom: 5px solid var(--gold-2);
+  border-image: linear-gradient(90deg, var(--gold-1), var(--gold-2), var(--gold-1)) 1;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  transition: transform 1.2s ease 0.5s;
+}
+.intro__valance::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 22px;
+  background: radial-gradient(circle at 50% 0, #5a080d 13px, transparent 14px) repeat-x;
+  background-size: 28px 22px;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5));
+}
+
+/* ---------- اللوجو على الستارة ---------- */
+.intro__logo {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: logoIn 1.3s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: opacity 0.7s ease, transform 0.9s ease;
+}
+.intro__logo::before { /* هالة ضوء ناعمة خلف اللوجو */
+  content: '';
+  position: absolute;
+  inset: -40px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.55), transparent 68%);
+}
+.intro__logo img, .intro__logo svg { filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.65)); max-width: min(72vw, 340px); }
+@keyframes logoIn { from { opacity: 0; transform: translate(-50%, -46%) scale(0.92); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+
+/* ---------- حبل الستارة واليد ---------- */
+.intro__rope {
+  position: absolute;
+  top: 54px;
+  right: 7%;
+  z-index: 5;
+  width: 64px;
+  height: 46dvh;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: tug 2.6s ease-in-out 1.4s infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+.intro__rope::before { /* الحبل نفسه */
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 40px;
+  left: 50%;
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(160deg, #a8710a 0 3px, #f6c453 3px 6px);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+}
+.intro__hand { position: absolute; bottom: -52px; left: 0; width: 64px; height: 84px; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); }
+@keyframes tug { 0%, 55%, 100% { height: 46dvh; } 72% { height: calc(46dvh + 20px); } 86% { height: calc(46dvh + 4px); } }
+@keyframes pull { from { height: 46dvh; } to { height: calc(46dvh + 110px); } }
+
+/* ---------- الأزرار أسفل الشاشة ---------- */
+.intro__actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(26px, env(safe-area-inset-bottom));
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  direction: rtl;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  animation: actionsIn 0.9s 0.9s ease both;
+}
+@keyframes actionsIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+.intro__cta {
+  position: relative;
+  overflow: hidden;
+  max-width: 100%;
+  border: 0;
+  border-radius: 999px;
+  padding: 15px 28px;
+  font: 800 16px/1.3 Cairo, Tajawal, system-ui, sans-serif;
+  color: #1c1917;
+  cursor: pointer;
+  background: linear-gradient(135deg, #ffe08a, #f59e0b 55%, #d98a06);
+  box-shadow: 0 8px 30px rgba(245, 158, 11, 0.45);
+  animation: glow 2.4s ease-in-out infinite;
+}
+.intro__cta:active { transform: scale(0.97); }
+@keyframes glow { 0%, 100% { box-shadow: 0 8px 26px rgba(245, 158, 11, 0.35); } 50% { box-shadow: 0 8px 40px rgba(245, 158, 11, 0.7); } }
+.intro__progress { /* شريط رفيع بيوضح إن الستارة هتفتح لوحدها */
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: rgba(28, 25, 23, 0.55);
+  transform-origin: right;
+  animation-name: progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.intro__track {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid rgba(246, 196, 83, 0.75);
+  border-radius: 999px;
+  padding: 10px 22px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font: 700 15px/1.3 Cairo, Tajawal, system-ui, sans-serif;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 0.2s, border-color 0.2s;
+}
+.intro__track:hover { background: rgba(246, 196, 83, 0.18); border-color: #f6c453; }
+
+/* ============ مرحلة الفتح: الستارة تتفتح والموقع ينور بسلاسة ============ */
+.is-opening { pointer-events: none; }
+.is-opening .intro__panel--l { transform: translateX(-101%); }
+.is-opening .intro__panel--r { transform: translateX(101%); }
+.is-opening .intro__bg { opacity: 0; transition: opacity 2s ease-in-out 0.45s; }
+.is-opening .intro__valance { transform: translateY(-130%); }
+.is-opening .intro__actions { opacity: 0; transform: translateY(12px); animation: none; }
+.is-opening .intro__logo { opacity: 0; transform: translate(-50%, -56%) scale(1.12); animation: none; }
+.is-opening .intro__rope { animation: pull 0.7s ease-in forwards; transition: opacity 0.6s ease 0.5s; opacity: 0; }
+
+/* خروج سريع (زر تتبع طلبك) */
+.is-leaving { opacity: 0; transition: opacity 0.45s ease; pointer-events: none; animation: none; }
+
+/* احترام إعداد "تقليل الحركة" */
+@media (prefers-reduced-motion: reduce) {
+  .intro__panel { transition-duration: 0.5s; }
+  .intro__rope, .intro__cta { animation: none; }
+  .is-opening .intro__bg { transition-duration: 0.6s; }
+}

@@ -1,31 +1,20 @@
 // ============================================================
 // الفوتر: المواعيد، العنوان، طرق الدفع المتاحة (بدون فيزا)، السوشيال ميديا
 // ============================================================
-import { Facebook, Instagram } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import Logo from './Logo';
+import SocialIcons from './SocialIcons';
 import { PAYMENT_METHODS, storeConfig } from '../config/storeConfig';
 import { formatTimeAr } from '../utils/helpers';
 
 export default function Footer() {
-  const { branch, contact, hours, social } = storeConfig;
+  const { branch, contact, hours } = storeConfig;
   return (
     <footer className="bg-charcoal pb-24 pt-10 text-stone-300 md:pb-10">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 md:grid-cols-3">
         <div>
-          <Logo light />
+          <Logo light placement="footer" />
           <p className="mt-3 text-sm">{storeConfig.tagline}</p>
-          <div className="mt-4 flex gap-3">
-            {social.facebook && (
-              <a href={social.facebook} target="_blank" rel="noreferrer" aria-label="فيسبوك" className="rounded-full bg-white/10 p-2 transition hover:bg-brand">
-                <Facebook className="h-5 w-5" />
-              </a>
-            )}
-            {social.instagram && (
-              <a href={social.instagram} target="_blank" rel="noreferrer" aria-label="إنستجرام" className="rounded-full bg-white/10 p-2 transition hover:bg-brand">
-                <Instagram className="h-5 w-5" />
-              </a>
-            )}
-          </div>
         </div>
 
         <div className="space-y-1 text-sm">
@@ -35,6 +24,14 @@ export default function Footer() {
           </p>
           <p>{branch.area}</p>
           <p>{branch.address}</p>
+          <a
+            href={branch.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 font-bold text-gold transition hover:bg-brand hover:text-white"
+          >
+            <MapPin className="h-4 w-4" /> اضغط لفتح اللوكيشن
+          </a>
           <p dir="ltr" className="text-start">
             {contact.whatsappDisplay}
           </p>
@@ -51,7 +48,8 @@ export default function Footer() {
           </ul>
         </div>
       </div>
-      <p className="mt-8 text-center text-xs text-stone-500">
+      <SocialIcons className="mt-8" />
+      <p className="mt-4 text-center text-xs text-stone-500">
         © {new Date().getFullYear()} {storeConfig.name} - جميع الحقوق محفوظة
       </p>
     </footer>

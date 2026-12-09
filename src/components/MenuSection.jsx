@@ -1,79 +1,77 @@
 // ============================================================
-// قسم المنيو في الصفحة الرئيسية
-// الأقسام معروضة كبطاقات مقفولة، والضغط على قسم بيدخّلك صفحته (/#/menu/:id).
-// البحث: لما تكتب كلمة بتظهر نتايج الأصناف المطابقة بدل بطاقات الأقسام.
+// قسم المنيو: شريط دوائر الأقسام الأفقي + الأصناف تحته مباشرة
+//  - الضغط على قسم: بيفتح أصنافه تحت الشريط.
+//  - الضغط على قسم تاني: بيتفتح مكان القسم اللي قبله.
+//  - الضغط على القسم المفتوح (في الشريط أو على عنوانه فوق الأصناف): بيقفله.
 // ============================================================
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, Search } from 'lucide-react';
+import { ChevronUp } from 'lucide-react';
 import ProductCard from './ProductCard';
 import { useStore } from '../context/StoreContext';
-import { formatPrice } from '../utils/helpers';
-import { saveHomeScroll } from '../utils/scroll';
 
 export default function MenuSection() {
   const { menu } = useStore();
-  const navigate = useNavigate();
-  const [search, setSearch] = useState('');
-  const q = search.trim();
+  const [openId, setOpenId] = useState(null);
+  const active = menu.categories.find((c) => c.id === openId);
+  const items = active ? menu.products.filter((p) => p.categoryId === active.id) : [];
 
-  // نتايج البحث (في الاسم أو المكونات)
-  const results = q ? menu.products.filter((p) => p.name.includes(q) || (p.description || '').includes(q)) : [];
-
-  // الدخول لصفحة قسم (بنحفظ مكان التمرير علشان نرجّعه عند الرجوع)
-  const openCategory = (id) => {
-    saveHomeScroll();
-    navigate(`/menu/${id}`);
-  };
+  const toggle = (id) => setOpenId((cur) => (cur === id ? null : id));
 
   return (
-    <section id="menu" className="mx-auto max-w-4xl scroll-mt-20 px-4 pb-12">
-      <h2 className="section-title mb-4">المنيو</h2>
+    <section id="menu" className="scroll-mt-16 border-y border-stone-200 bg-white">
+      <div className="mx-auto max-w-4xl px-4 pb-6 pt-5">
+        <h2 className="section-title mb-3">المنيو</h2>
 
-      <div className="relative mb-5">
-        <Search className="pointer-events-none absolute start-3 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" />
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="دوّر على صنف... (مثال: سجق، تركي، بطاطس)"
-          className="input ps-11"
-        />
-      </div>
-
-      {q ? (
-        results.length === 0 ? (
-          <p className="rounded-2xl bg-white p-8 text-center text-stone-500">مفيش أصناف بالاسم ده 🤔 جرّب كلمة تانية.</p>
-        ) : (
-          <div className="card divide-y divide-stone-100 overflow-hidden">
-            {results.map((p) => (
-              <ProductCard key={p.id} product={p} variant="row" />
-            ))}
-          </div>
-        )
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {menu.categories.map((cat) => {
-            const list = menu.products.filter((p) => p.categoryId === cat.id);
-            const minPrice = list.length ? Math.min(...list.map((p) => p.price)) : 0;
+        {/* شريط الأقسام الأفقي */}
+        <div className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 py-2" role="tablist" aria-label="أقسام المنيو">
+          {menu.categories.map((c) => {
+            const on = c.id === openId;
             return (
               <button
-                key={cat.id}
-                onClick={() => openCategory(cat.id)}
-                className="card group flex items-center gap-4 p-4 text-start transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:ring-brand active:scale-[.98]"
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => toggle(c.id)}
+                className="group flex w-20 shrink-0 flex-col items-center gap-1.5"
               >
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold-light text-3xl ring-2 ring-gold/40">{cat.icon}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-lg font-black leading-tight">{cat.name}</span>
-                  <span className="text-sm text-stone-500">
-                    {list.length} صنف · من {formatPrice(minPrice)}
-                  </span>
+                <span
+                  className={`flex h-16 w-16 items-center justify-center rounded-full text-3xl shadow-sm transition duration-200 group-active:scale-95 ${
+                    on ? 'bg-brand ring-4 ring-brand/25' : 'bg-gold-light ring-2 ring-gold/40 group-hover:-translate-y-1 group-hover:shadow-md'
+                  }`}
+                >
+                  {c.icon}
                 </span>
-                <ChevronLeft className="h-6 w-6 shrink-0 text-brand transition group-hover:-translate-x-1" />
+                <span className={`text-center text-xs font-bold leading-tight ${on ? 'text-brand' : 'text-stone-700'}`}>{c.name}</span>
               </button>
             );
           })}
         </div>
-      )}
+
+        {/* أصناف القسم المفتوح (key بيعيد الأنيميشن عند تبديل القسم) */}
+        {active && (
+          <div key={active.id} className="mt-3 animate-fade-up">
+            <button
+              type="button"
+              onClick={() => setOpenId(null)}
+              className="mb-2 flex w-full items-center justify-between rounded-xl bg-brand px-4 py-3 text-white transition active:scale-[.99]"
+              aria-label={`إغلاق قسم ${active.name}`}
+            >
+              <span className="flex items-center gap-2 text-lg font-black">
+                <span className="text-2xl">{active.icon}</span> {active.name}
+              </span>
+              <span className="flex items-center gap-1 text-xs font-bold opacity-90">
+                اقفل <ChevronUp className="h-5 w-5" />
+              </span>
+            </button>
+            <div className="card divide-y divide-stone-100 overflow-hidden">
+              {items.map((p) => (
+                <ProductCard key={p.id} product={p} variant="row" />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

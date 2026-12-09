@@ -38,3 +38,13 @@ Settings → Pages → Source = **GitHub Actions**، ثم أضف السرّين 
 | نصوص قصتنا | `src/components/About.jsx` |
 
 قبل الإطلاق: اجعل `forceOpenForTesting` = `false` في `storeConfig.js`.
+
+## ستارة الافتتاح + أسماء اللوجوهات
+- الستارة في `src/components/Splash.jsx` و`Splash.css`، وإعداداتها في `storeConfig.intro` (`enabled`, `autoOpenSeconds`, `oncePerSession`). مفيش ستارة في `/manage-order`.
+- ملفات اللوجو داخل `public/images/`:
+  - `logo-hero.png` (إجباري): اللوجو الملوّن في الـHero وقصتنا.
+  - `logo-mono.png` (إجباري): الهيدر، وبديل للفوتر والستارة (بيتحول أبيض تلقائياً).
+  - `logo-footer.png` (اختياري): لوجو الفوتر أسفل اليمين.
+  - `logo-intro.png` (اختياري): اللوجو على الستارة.
+- لو عايز لوجو واحد في كل حتة: ارفع `logo-mono.png` و`logo-hero.png` بس.
+- روابط السوشيال والخريطة في `storeConfig.social` و`storeConfig.branch.mapsUrl`.
