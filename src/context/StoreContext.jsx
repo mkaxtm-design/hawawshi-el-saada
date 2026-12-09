@@ -46,7 +46,7 @@ export function StoreProvider({ children }) {
     setZoneIdState(id);
     writeJson(local, ZONE_KEY, id);
   };
-  const zone = zones.find((z) => String(z.id) === String(zoneId)) || zones[0];
+  const zone = zones.find((z) => String(z.id) === String(zoneId)) || zones[0] || storeConfig.zones[0]; // دايماً فيه منطقة
 
   // ---------- مفتوح / مغلق (يتحدث كل دقيقة) ----------
   const [storeOpen, setStoreOpen] = useState(isStoreOpen());

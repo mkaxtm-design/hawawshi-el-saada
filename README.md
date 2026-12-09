@@ -31,7 +31,8 @@ Settings → Pages → Source = **GitHub Actions**، ثم أضف السرّين 
 | المطلوب | الملف |
 |---|---|
 | الأرقام، المواعيد، المناطق، الخصومات، النقاط، الـ PIN | `src/config/storeConfig.js` |
-| الأسعار والأصناف وخيارات "ظبّط رغيفك" | `src/data/menuData.js` |
+| الأسعار والأصناف والأقسام وخيارات "ظبّط رغيفك" | `src/data/menuData.js` |
+| صفحة القسم (القسم المفتوح + الأقسام المقفولة) | `src/pages/CategoryPage.jsx` |
 | الصور والفيديو (ضعها في `public/images/`) | `src/config/images.js` |
 | الألوان والأنيميشن | `tailwind.config.js` |
 | نصوص قصتنا | `src/components/About.jsx` |

@@ -8,6 +8,7 @@ import Drawer from './Drawer';
 import { storeConfig } from '../config/storeConfig';
 import { useStore } from '../context/StoreContext';
 import { formatPrice, formatTimeAr } from '../utils/helpers';
+import { unlockScroll } from '../utils/scroll';
 
 export default function CartDrawer() {
   const { cartOpen, closeCart, cart, cartSubtotal, changeQty, removeItem, menu, quickAdd, storeOpen } = useStore();
@@ -18,9 +19,12 @@ export default function CartDrawer() {
     .map((id) => menu.products.find((p) => p.id === id))
     .filter((p) => p && !cart.some((i) => i.productId === p.id));
 
+  // نقفل السلة ونفك قفل التمرير الأول، وبعدها بمهلة بسيطة ننتقل للدفع
+  // (علشان كروم الموبايل يخلّص إغلاق النافذة قبل تغيير المسار)
   const checkout = () => {
     closeCart();
-    navigate('/checkout');
+    unlockScroll();
+    setTimeout(() => navigate('/checkout'), 60);
   };
 
   const footer =

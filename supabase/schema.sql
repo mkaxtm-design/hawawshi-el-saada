@@ -246,6 +246,11 @@ on conflict (code) do nothing;
 
 -- خيارات "ظبّط رغيفك" العامة: إضافات داخل الرغيف + صوصات
 delete from public.product_options where product_id is null and option_group in ('bread','size','doneness','spice');
+-- حذف الإضافات القديمة من المنيو التجريبي الأول (مكس جبن/بسطرمة/هلابينو/لية ضاني)
+delete from public.product_options
+ where product_id is null
+   and option_group = 'extras'
+   and option_key in ('mixcheese', 'pastrami', 'jalapeno', 'lamb_fat');
 insert into public.product_options (option_group, option_key, label, price_delta, is_default, sort_order) values
   ('extras','mozzarella','موتزاريلا',20,false,1), ('extras','cheddar','شيدر',20,false,2),
   ('extras','roomy','رومي',20,false,3), ('extras','kiri','كيري',20,false,4),
@@ -253,7 +258,10 @@ insert into public.product_options (option_group, option_key, label, price_delta
   ('sauces','bbq','باربكيو',10,false,1), ('sauces','bigtasty','بيج تيستي',10,false,2),
   ('sauces','tahini','طحينة',10,false,3), ('sauces','hot','هوت صوص',10,false,4),
   ('sauces','ranch','رانش',10,false,5)
-on conflict (option_group, option_key) where product_id is null do nothing;
+on conflict (option_group, option_key) where product_id is null
+  do update set label = excluded.label, price_delta = excluded.price_delta,
+                is_default = excluded.is_default, sort_order = excluded.sort_order;
+-- (إعادة تشغيل الملف تُرجع الخيارات العامة لقيمها هنا، مثل اسم "موتزاريلا" وأسعارها)
 
 -- PIN إدارة الطلبات. غيّره هنا وفي storeConfig.js (staffPin) ليكونا متطابقين!
 insert into public.app_settings (key, value) values ('staff_pin', '1234')

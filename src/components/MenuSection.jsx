@@ -1,75 +1,75 @@
 // ============================================================
-// قسم المنيو الكامل: كل قسم (كاتيجوري) في صندوق منفصل بعنوان واضح
-// الفلترة: "الكل" يعرض كل الأقسام، واختيار قسم يعرضه لوحده | + بحث بسيط
-// activeCat و search بييجوا من الصفحة الرئيسية (HomePage)
+// قسم المنيو في الصفحة الرئيسية
+// الأقسام معروضة كبطاقات مقفولة، والضغط على قسم بيدخّلك صفحته (/#/menu/:id).
+// البحث: لما تكتب كلمة بتظهر نتايج الأصناف المطابقة بدل بطاقات الأقسام.
 // ============================================================
-import { Search } from 'lucide-react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ChevronLeft, Search } from 'lucide-react';
 import ProductCard from './ProductCard';
 import { useStore } from '../context/StoreContext';
+import { formatPrice } from '../utils/helpers';
+import { saveHomeScroll } from '../utils/scroll';
 
-export default function MenuSection({ activeCat, onSelectCat, search, onSearch }) {
+export default function MenuSection() {
   const { menu } = useStore();
+  const navigate = useNavigate();
+  const [search, setSearch] = useState('');
   const q = search.trim();
 
-  // فلترة المنتجات بالقسم والبحث (في الاسم أو المكونات)
-  const visible = menu.products.filter(
-    (p) =>
-      (activeCat === 'all' || p.categoryId === activeCat) &&
-      (!q || p.name.includes(q) || (p.description || '').includes(q))
-  );
+  // نتايج البحث (في الاسم أو المكونات)
+  const results = q ? menu.products.filter((p) => p.name.includes(q) || (p.description || '').includes(q)) : [];
+
+  // الدخول لصفحة قسم (بنحفظ مكان التمرير علشان نرجّعه عند الرجوع)
+  const openCategory = (id) => {
+    saveHomeScroll();
+    navigate(`/menu/${id}`);
+  };
 
   return (
-    <section id="menu" className="mx-auto max-w-4xl scroll-mt-28 px-4 pb-12">
+    <section id="menu" className="mx-auto max-w-4xl scroll-mt-20 px-4 pb-12">
       <h2 className="section-title mb-4">المنيو</h2>
 
-      {/* البحث + أزرار الأقسام (ثابتة أثناء التمرير) */}
-      <div className="sticky top-[60px] z-20 -mx-4 mb-6 space-y-3 bg-cream/95 px-4 py-3 backdrop-blur sm:top-[56px]">
-        <div className="relative">
-          <Search className="pointer-events-none absolute start-3 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" />
-          <input
-            value={search}
-            onChange={(e) => onSearch(e.target.value)}
-            placeholder="دوّر على صنف... (مثال: سجق، تركي، بطاطس)"
-            className="input ps-11"
-          />
-        </div>
-        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
-          {[{ id: 'all', name: 'الكل' }, ...menu.categories].map((c) => (
-            <button
-              key={c.id}
-              onClick={() => onSelectCat(c.id)}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold transition ${
-                activeCat === c.id ? 'bg-brand text-white shadow' : 'bg-white ring-1 ring-stone-200 hover:ring-brand'
-              }`}
-            >
-              {c.name}
-            </button>
-          ))}
-        </div>
+      <div className="relative mb-5">
+        <Search className="pointer-events-none absolute start-3 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="دوّر على صنف... (مثال: سجق، تركي، بطاطس)"
+          className="input ps-11"
+        />
       </div>
 
-      {visible.length === 0 ? (
-        <p className="rounded-2xl bg-white p-8 text-center text-stone-500">مفيش أصناف بالاسم ده 🤔 جرّب كلمة تانية.</p>
+      {q ? (
+        results.length === 0 ? (
+          <p className="rounded-2xl bg-white p-8 text-center text-stone-500">مفيش أصناف بالاسم ده 🤔 جرّب كلمة تانية.</p>
+        ) : (
+          <div className="card divide-y divide-stone-100 overflow-hidden">
+            {results.map((p) => (
+              <ProductCard key={p.id} product={p} variant="row" />
+            ))}
+          </div>
+        )
       ) : (
-        <div className="space-y-6">
-          {/* كل قسم في صندوق مستقل */}
+        <div className="grid gap-3 sm:grid-cols-2">
           {menu.categories.map((cat) => {
-            const list = visible.filter((p) => p.categoryId === cat.id);
-            if (!list.length) return null;
+            const list = menu.products.filter((p) => p.categoryId === cat.id);
+            const minPrice = list.length ? Math.min(...list.map((p) => p.price)) : 0;
             return (
-              <div key={cat.id} className="card overflow-hidden">
-                <div className="flex items-center justify-between bg-brand px-4 py-3 text-white">
-                  <h3 className="flex items-center gap-2 text-lg font-black">
-                    <span className="text-2xl">{cat.icon}</span> {cat.name}
-                  </h3>
-                  <span className="rounded-full bg-white/20 px-3 py-0.5 text-sm font-bold">{list.length} صنف</span>
-                </div>
-                <div className="divide-y divide-stone-100">
-                  {list.map((p) => (
-                    <ProductCard key={p.id} product={p} variant="row" />
-                  ))}
-                </div>
-              </div>
+              <button
+                key={cat.id}
+                onClick={() => openCategory(cat.id)}
+                className="card group flex items-center gap-4 p-4 text-start transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:ring-brand active:scale-[.98]"
+              >
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold-light text-3xl ring-2 ring-gold/40">{cat.icon}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-lg font-black leading-tight">{cat.name}</span>
+                  <span className="text-sm text-stone-500">
+                    {list.length} صنف · من {formatPrice(minPrice)}
+                  </span>
+                </span>
+                <ChevronLeft className="h-6 w-6 shrink-0 text-brand transition group-hover:-translate-x-1" />
+              </button>
             );
           })}
         </div>

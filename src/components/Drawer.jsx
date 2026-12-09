@@ -2,23 +2,33 @@
 // <Drawer /> - نافذة منزلقة عامة (تُستخدم في السلة وتخصيص الرغيف)
 // على الموبايل: تطلع من تحت (Bottom Sheet) | على الشاشات الكبيرة: لوحة جانبية
 // بتقفل بالضغط على الخلفية أو زر Esc.
+//
+// قفل التمرير: بنستخدم عدّاد، وعند الإغلاق أو إلغاء التركيب بنفك القفل بشكل صريح
+// (overflow = '') على body و html، علشان ما يفضلش عالق في كروم الموبايل.
 // ============================================================
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
+import { unlockScroll } from '../utils/scroll';
+
+let lockCount = 0; // عدد النوافذ المفتوحة حالياً
 
 export default function Drawer({ open, onClose, title, children, footer }) {
-  // قفل تمرير الصفحة الخلفية + إغلاق بـ Esc
+  // نخزن onClose في ref علشان الـ effect ما يتعاد تشغيله مع كل رندر
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => e.key === 'Escape' && onClose();
+    const onKey = (e) => e.key === 'Escape' && closeRef.current();
     document.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
+    lockCount += 1;
     document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
+      lockCount = Math.max(0, lockCount - 1);
+      if (lockCount === 0) unlockScroll(); // فك القفل صراحةً
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

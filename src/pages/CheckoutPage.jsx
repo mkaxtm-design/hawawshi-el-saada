@@ -18,8 +18,10 @@ import {
 const CUSTOMER_KEY = 'hs_customer'; // بيانات العميل المحفوظة لتسهيل الطلب الجاي
 
 export default function CheckoutPage() {
-  const { cart, cartSubtotal, zones, zone, setZoneId, storeOpen, clearCart, replaceCart, setActiveOrder } = useStore();
+  const { cart, cartSubtotal, zones, zone: ctxZone, setZoneId, storeOpen, clearCart, replaceCart, setActiveOrder } = useStore();
   const navigate = useNavigate();
+  // منطقة مضمونة حتى لو لسه ما اتحمّلتش (لتفادي أخطاء الشاشة الفاضية)
+  const zone = ctxZone || zones?.[0] || storeConfig.zones[0];
 
   // بيانات العميل المحفوظة من آخر مرة
   const saved = useMemo(() => readJson(local, CUSTOMER_KEY, {}), []);
@@ -170,7 +172,11 @@ export default function CheckoutPage() {
       writeJson(local, CUSTOMER_KEY, { name: name.trim(), phone: cleanPhone, address: address.trim() });
       setActiveOrder({ orderNumber, waUrl }); // الأوردر النشط يفضل محفوظ لحد ما يتقفل
       clearCart();
-      window.open(waUrl, '_blank'); // لو المتصفح منع النافذة، شاشة التتبع فيها زر بديل
+      try {
+        window.open(waUrl, '_blank'); // لو المتصفح منع النافذة، شاشة التتبع فيها زر بديل
+      } catch {
+        /* تجاهل: الانتقال لشاشة التتبع مكمّل */
+      }
       navigate(`/track/${orderNumber}`, { replace: true });
     } catch (e) {
       setError(friendlyError(e));
