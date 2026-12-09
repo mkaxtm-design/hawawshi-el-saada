@@ -4,19 +4,17 @@
 // الجهة الأخرى: فيديو صامت أو صورة Close-up (من src/config/images.js)
 // ============================================================
 import { Clock, Flame } from 'lucide-react';
-import SmartImage from './SmartImage';
+import { ColorLogo } from './Logo';
 import TrackBox from './TrackBox';
-import { IMAGES } from '../config/images';
 import { storeConfig } from '../config/storeConfig';
 import { useStore } from '../context/StoreContext';
-import { formatTimeAr, resolveAsset } from '../utils/helpers';
+import { formatTimeAr } from '../utils/helpers';
 
 // تمرير سلس لقسم داخل الصفحة (بدل روابط # لأن HashRouter يستخدمها للمسارات)
 export const scrollToId = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 export default function Hero() {
   const { storeOpen } = useStore();
-  const video = resolveAsset(IMAGES.hero.video);
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-brand-light via-cream to-cream">
@@ -57,27 +55,10 @@ export default function Hero() {
         </div>
 
         {/* ----- الفيديو / الصورة ----- */}
-        <div className="relative animate-fade-up" style={{ animationDelay: '.15s' }}>
-          {/* ضع هنا فيديو صامت قصير (5-8 ثواني) أو صورة Close-up للحواوشي بالجبنة والبخار */}
-          {video ? (
-            <video
-              src={video}
-              poster={resolveAsset(IMAGES.hero.poster)}
-              autoPlay
-              muted
-              loop
-              playsInline
-              className="aspect-[4/3] w-full rounded-3xl object-cover shadow-xl"
-            />
-          ) : (
-            <SmartImage
-              src={IMAGES.hero.poster}
-              label="صورة Close-up لحواوشي بالجبنة السايحة والبخار (أو فيديو صامت 5-8 ثواني)"
-              size="1200x900"
-              className="aspect-[4/3] rounded-3xl shadow-xl"
-            />
-          )}
-          <span className="absolute -bottom-3 start-4 rounded-full bg-gold px-4 py-1.5 text-sm font-black shadow-lg">
+        <div className="relative flex animate-fade-up flex-col items-center" style={{ animationDelay: '.15s' }}>
+          {/* اللوجو الملون (logo-hero.png) - المسار في src/config/images.js */}
+          <ColorLogo className="h-56 md:h-80" />
+          <span className="mt-2 rounded-full bg-gold px-4 py-1.5 text-sm font-black shadow-lg">
             خصم {storeConfig.offers.firstOrderPercent}% على أول طلب 🎁
           </span>
         </div>

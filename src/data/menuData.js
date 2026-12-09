@@ -2,110 +2,123 @@
 // بيانات المنيو (احتياطية/ابتدائية)
 // الموقع يستخدم هذا الملف طالما جدول products في Supabase فاضي أو غير متصل.
 // لتعديل سعر: غيّر قيمة price. لإضافة صنف: انسخ سطراً وغيّر الـ id (فريد وبالإنجليزي).
+//
+// حقول الصنف:
+//   categoryId  => القسم (من قائمة categories بالأسفل)
+//   description => المكونات (تظهر تحت اسم الصنف)
+//   isNew       => true يظهر عليه شارة "جديد"
+//   custom      => true يظهر له زر "ظبّط رغيفك" (إضافات وصوصات)
+//   bestSeller  => يظهر في قسم الأكثر مبيعاً
+//   tags        => شارات إضافية (مثل 'الأكثر طلباً 🔥')
+// الصور: لو عايز تضيف صورة لصنف بعدين، ضعها في src/config/images.js (مش هنا).
 // ============================================================
 
 // ---------- الأقسام (بالترتيب المعروض) ----------
 export const categories = [
-  { id: 'offers', name: 'عروض وبوكسات اللمة 🔥', icon: '🔥' },
-  { id: 'hawawshi', name: 'حواوشي لحمة بلدي', icon: '🥖' },
-  { id: 'sausage', name: 'سجق ومكسات', icon: '🌭' },
-  { id: 'chicken', name: 'فراخ', icon: '🍗' },
-  { id: 'sides', name: 'إضافات ومقبلات', icon: '🍟' },
-  { id: 'drinks', name: 'مشروبات وحلو', icon: '🥤' },
+  { id: 'hawawshi', name: 'حواوشي', icon: '🥖' },
+  { id: 'sauce-hawawshi', name: 'حواوشي صوصات', icon: '🌶️' },
+  { id: 'mix-loaf', name: 'مكس رغيفك', icon: '🔥' },
+  { id: 'hawawshi-mix', name: 'حواوشي ميكس', icon: '🧀' },
+  { id: 'rockets', name: 'صواريخ على الفحم وورقة', icon: '🚀' },
+  { id: 'sides', name: 'الإضافات', icon: '🍟' },
+  { id: 'dips', name: 'الصوصات والمقبلات', icon: '🥫' },
 ];
 
 // ---------- المنتجات ----------
-// custom: true   => يظهر له زر "ظبّط رغيفك" (نافذة التخصيص)
-// bestSeller     => يظهر في قسم الأكثر مبيعاً
-// tags           => الشارات فوق الكارت
-// price          => السعر بالجنيه (للحجم "سنجل" في الأصناف القابلة للتخصيص)
-// صورة كل منتج تُحدد في src/config/images.js بنفس الـ id
 export const products = [
-  // ===== عروض وبوكسات اللمة =====
-  { id: 'box-lamma', categoryId: 'offers', name: 'بوكس اللمة', description: '4 حواوشي لحمة بلدي + بطاطس كبيرة + طحينة + 4 مشروبات', price: 399, tags: ['الأكثر طلباً 🔥'], bestSeller: true },
-  { id: 'box-duo', categoryId: 'offers', name: 'بوكس الاتنين', description: '2 حواوشي دبل + بطاطس + 2 بيبسي', price: 229, tags: ['عرض'] },
-  { id: 'box-family', categoryId: 'offers', name: 'بوكس العيلة', description: '6 حواوشي + 2 بطاطس + طحينة + مخلل بلدي + 6 مشروبات', price: 579, tags: ['للعيلة'] },
-  { id: 'box-sausage-mix', categoryId: 'offers', name: 'عرض السجق المكس', description: '2 ساندوتش سجق + حواوشي + بطاطس', price: 199, tags: ['عرض'] },
+  // ===== 1) حواوشي (الأصناف الأساسية) =====
+  { id: 'hw-sada', categoryId: 'hawawshi', name: 'سادة', price: 25, custom: true },
+  { id: 'hw-makhsous', categoryId: 'hawawshi', name: 'مخصوص', price: 40, custom: true, bestSeller: true, tags: ['الأكثر طلباً 🔥'] },
+  { id: 'hw-mozzarella', categoryId: 'hawawshi', name: 'موتزاريلا', price: 55, custom: true, bestSeller: true },
+  { id: 'hw-cheddar', categoryId: 'hawawshi', name: 'شيدر', price: 55, custom: true },
+  { id: 'hw-roomy', categoryId: 'hawawshi', name: 'رومي', price: 55, custom: true },
+  { id: 'hw-veggies', categoryId: 'hawawshi', name: 'خضار', price: 55, custom: true },
+  { id: 'hw-kiri', categoryId: 'hawawshi', name: 'كيري', price: 70, custom: true },
+  { id: 'hw-sausage', categoryId: 'hawawshi', name: 'سجق', price: 70, custom: true },
+  { id: 'hw-pastrami', categoryId: 'hawawshi', name: 'بسطرمة', price: 70, custom: true },
+  { id: 'hw-hotdog', categoryId: 'hawawshi', name: 'هوت دوج', price: 70, custom: true },
+  { id: 'hw-roastbeef', categoryId: 'hawawshi', name: 'روز بيف', price: 70, custom: true },
+  { id: 'hw-salami', categoryId: 'hawawshi', name: 'سلامي', price: 70, custom: true },
+  { id: 'hw-turkey', categoryId: 'hawawshi', name: 'تركي مدخن', price: 70, custom: true },
+  { id: 'hw-halawani', categoryId: 'hawawshi', name: 'حلواني فراخ', price: 70, custom: true },
+  { id: 'hw-chicken', categoryId: 'hawawshi', name: 'فراخ', price: 70, custom: true },
 
-  // ===== حواوشي لحمة بلدي (قابل للتخصيص) =====
-  { id: 'hw-classic', categoryId: 'hawawshi', name: 'حواوشي لحمة بلدي', description: 'لحمة بلدي مفرومة بالبصل والفلفل والتوابل، في عيش مقرمش', price: 85, tags: ['الأكثر طلباً 🔥'], bestSeller: true, custom: true },
-  { id: 'hw-cheese', categoryId: 'hawawshi', name: 'حواوشي بالجبنة السايحة', description: 'لحمة بلدي مع موتزاريلا سايحة تتمطّ', price: 110, tags: ['اختيار الشيف'], bestSeller: true, custom: true },
-  { id: 'hw-pastrami', categoryId: 'hawawshi', name: 'حواوشي بسطرمة وجبنة', description: 'لحمة بلدي + بسطرمة + مكس جبن', price: 125, tags: [], custom: true },
-  { id: 'hw-fire', categoryId: 'hawawshi', name: 'حواوشي النار', description: 'لحمة بلدي بالهلابينو والشطة الحارة', price: 100, tags: ['حار 🌶️'], bestSeller: true, custom: true },
-  { id: 'hw-special', categoryId: 'hawawshi', name: 'حواوشي السعادة سبيشال', description: 'لحمة بلدي + لية ضاني + مكس جبن + هلابينو', price: 145, tags: ['اختيار الشيف', 'حار 🌶️'], bestSeller: true, custom: true },
+  // ===== 2) حواوشي صوصات =====
+  { id: 'hs-bbq', categoryId: 'sauce-hawawshi', name: 'حواوشي باربكيو', price: 50, custom: true },
+  { id: 'hs-ranch', categoryId: 'sauce-hawawshi', name: 'حواوشي رانش', price: 50, custom: true },
+  { id: 'hs-bigtasty', categoryId: 'sauce-hawawshi', name: 'حواوشي بيج تيستي', price: 50, custom: true },
+  { id: 'hs-hot', categoryId: 'sauce-hawawshi', name: 'حواوشي هوت صوص', price: 50, custom: true, tags: ['حار 🌶️'] },
 
-  // ===== سجق ومكسات =====
-  { id: 'sg-classic', categoryId: 'sausage', name: 'ساندوتش سجق بلدي', description: 'سجق بلدي متبّل على أصوله، بالفلفل والطماطم', price: 75, tags: [], custom: true },
-  { id: 'sg-cheese', categoryId: 'sausage', name: 'سجق بالجبنة', description: 'سجق بلدي مع جبنة موتزاريلا سايحة', price: 90, tags: [], custom: true },
-  { id: 'sg-mix', categoryId: 'sausage', name: 'مكس سجق وحواوشي', description: 'نص سجق ونص حواوشي في رغيف واحد', price: 105, tags: ['اختيار الشيف'], bestSeller: true, custom: true },
-  { id: 'sg-plate', categoryId: 'sausage', name: 'طبق سجق مشوي', description: 'سجق مشوي مع بطاطس وسلطة وطحينة', price: 110, tags: [] },
+  // ===== 3) مكس رغيفك =====
+  { id: 'mx-cheese', categoryId: 'mix-loaf', name: 'مكس جبن', price: 70, custom: true, bestSeller: true, description: 'لحم + موتزاريلا + شيدر + رومي + خضار' },
+  { id: 'mx-extra', categoryId: 'mix-loaf', name: 'اكسترا', price: 90, custom: true, isNew: true, description: 'لحمة + تركي مدخن + حلواني فراخ + موتزاريلا + شيدر' },
+  { id: 'mx-rica', categoryId: 'mix-loaf', name: 'ريكا', price: 90, custom: true, isNew: true, description: 'لحمة + هوت دوج + سلامي + روز بيف + خضار + موتزاريلا' },
+  { id: 'mx-saada', categoryId: 'mix-loaf', name: 'السعادة', price: 100, custom: true, bestSeller: true, tags: ['صنف مميز ⭐'], description: 'لحمة + سجق + بسطرمة + روز بيف + خضار + موتزاريلا + شيدر' },
+  { id: 'mx-mazganji', categoryId: 'mix-loaf', name: 'المزجانجي', price: 110, custom: true, description: 'لحمة + سجق + تركي + روز بيف + سلامي + موتزاريلا + خضار' },
+  { id: 'mx-silvester', categoryId: 'mix-loaf', name: 'سلفستر', price: 110, custom: true, isNew: true, description: 'لحمة + سجق + هوت دوج + بسطرمة + تركي + سلامي + موتزاريلا + شيدر' },
+  { id: 'mx-season', categoryId: 'mix-loaf', name: 'سيزون', price: 120, custom: true, isNew: true, description: 'فراخ + بسطرمة + تركي + خضار + موتزاريلا + شيدر' },
+  { id: 'mx-nesr', categoryId: 'mix-loaf', name: 'نسر الأهلي', price: 120, custom: true, isNew: true, description: 'فراخ + تركي + حلواني فراخ + موتزاريلا + شيدر' },
+  { id: 'mx-qorma', categoryId: 'mix-loaf', name: 'قورمة لحمة', price: 135, custom: true, description: 'لحم متبلة + قطع لحم + خضار + موتزاريلا' },
+  { id: 'mx-entrecote', categoryId: 'mix-loaf', name: 'ميكس أنتركوت', price: 140, custom: true, description: 'شرائح لحم + أنتركوت + شيدر + خضار' },
+  { id: 'mx-nakhnookh', categoryId: 'mix-loaf', name: 'نخنوخ', price: 150, custom: true, isNew: true, description: 'لحمة + تركي مدخن + أنتركوت + خضار + شيدر' },
 
-  // ===== فراخ =====
-  { id: 'ch-grill', categoryId: 'chicken', name: 'ساندوتش فراخ مشوية', description: 'صدور فراخ مشوية مع ثوم وخس وبطاطس', price: 80, tags: [] },
-  { id: 'ch-crispy', categoryId: 'chicken', name: 'كرسبي فراخ', description: 'فراخ مقرمشة بالصوص الخاص', price: 85, tags: ['حار 🌶️'] },
-  { id: 'ch-strips', categoryId: 'chicken', name: 'استربس فراخ (6 قطع)', description: 'قطع استربس ذهبية مع صوص ثوم', price: 95, tags: [] },
-  { id: 'ch-half', categoryId: 'chicken', name: 'نص فراخ مشوية', description: 'نص فرخة مشوية مع أرز وسلطة', price: 150, tags: [] },
+  // ===== 4) حواوشي ميكس =====
+  { id: 'hm-pastrami-kiri', categoryId: 'hawawshi-mix', name: 'بسطرمة كيري', price: 90, custom: true, isNew: true, description: 'بسطرمة + كيري + خضار' },
+  { id: 'hm-sausage-kiri', categoryId: 'hawawshi-mix', name: 'سجق كيري', price: 90, custom: true, isNew: true, description: 'سجق + كيري + خضار' },
+  { id: 'hm-basit', categoryId: 'hawawshi-mix', name: 'بسيط', price: 120, custom: true, isNew: true, description: 'تركي + بسطرمة + خضار + شرائح شيدر' },
 
-  // ===== إضافات ومقبلات =====
-  { id: 'side-fries', categoryId: 'sides', name: 'بطاطس محمرة', description: 'بطاطس مقرمشة طازجة', price: 35, tags: [] },
-  { id: 'side-tahini', categoryId: 'sides', name: 'طحينة', description: 'طحينة بالليمون', price: 10, tags: [] },
-  { id: 'side-pickles', categoryId: 'sides', name: 'مخلل بلدي', description: 'مخلل بلدي مشكل', price: 10, tags: [] },
-  { id: 'side-salad', categoryId: 'sides', name: 'سلطة خضراء', description: 'خيار وطماطم وجرجير', price: 20, tags: [] },
-  { id: 'side-tahini-salad', categoryId: 'sides', name: 'طحينة وسلطة', description: 'طبق طحينة مع سلطة بلدي', price: 25, tags: [] },
-  { id: 'side-cheese-sauce', categoryId: 'sides', name: 'صوص جبنة', description: 'صوص جبنة شيدر ساخن', price: 15, tags: [] },
+  // ===== 5) صواريخ على الفحم وورقة =====
+  { id: 'rk-hawawshi', categoryId: 'rockets', name: 'حواوشي على الفحم', price: 60 },
+  { id: 'rk-kofta', categoryId: 'rockets', name: 'صاروخ كفتة على الفحم', price: 65 },
+  { id: 'rk-hotdog', categoryId: 'rockets', name: 'صاروخ هوت دوج على الفحم', price: 50 },
+  { id: 'rk-chicken', categoryId: 'rockets', name: 'صاروخ فراخ على الفحم', price: 60 },
+  { id: 'rk-paper-meat', categoryId: 'rockets', name: 'ورقة لحمة', price: 220 },
+  { id: 'rk-paper-sausage', categoryId: 'rockets', name: 'ورقة سجق', price: 170 },
 
-  // ===== مشروبات وحلو =====
-  { id: 'dr-pepsi', categoryId: 'drinks', name: 'بيبسي', description: 'علبة بيبسي مثلجة', price: 20, tags: [] },
-  { id: 'dr-mirinda', categoryId: 'drinks', name: 'ميرندا', description: 'علبة ميرندا مثلجة', price: 20, tags: [] },
-  { id: 'dr-water', categoryId: 'drinks', name: 'مياه معدنية', description: 'زجاجة مياه', price: 8, tags: [] },
-  { id: 'dr-mango', categoryId: 'drinks', name: 'عصير مانجو', description: 'عصير مانجو طازج', price: 30, tags: [] },
-  { id: 'ds-umali', categoryId: 'drinks', name: 'أم علي', description: 'أم علي سخنة بالمكسرات', price: 45, tags: [] },
-  { id: 'ds-basbousa', categoryId: 'drinks', name: 'بسبوسة بالقشطة', description: 'قطعة بسبوسة بالقشطة', price: 35, tags: [] },
+  // ===== 6) الإضافات (أطباق جانبية وإضافات داخل الرغيف) =====
+  { id: 'sd-fries', categoryId: 'sides', name: 'بطاطس', price: 20 },
+  { id: 'sd-fries-cheddar', categoryId: 'sides', name: 'بطاطس شيدر', price: 30 },
+  { id: 'sd-fries-hot', categoryId: 'sides', name: 'بطاطس هوت صوص', price: 30 },
+  { id: 'sd-mozzarella', categoryId: 'sides', name: 'إضافة موتزاريلا', price: 20 },
+  { id: 'sd-cheddar', categoryId: 'sides', name: 'إضافة شيدر', price: 20 },
+  { id: 'sd-roomy', categoryId: 'sides', name: 'إضافة رومي', price: 20 },
+  { id: 'sd-kiri', categoryId: 'sides', name: 'إضافة كيري', price: 20 },
+  { id: 'sd-veggies', categoryId: 'sides', name: 'إضافة خضار', price: 20 },
+  { id: 'sd-meat', categoryId: 'sides', name: 'إضافة لحوم', price: 30 },
+
+  // ===== 7) الصوصات والمقبلات =====
+  { id: 'dp-bbq', categoryId: 'dips', name: 'باربكيو', price: 10 },
+  { id: 'dp-bigtasty', categoryId: 'dips', name: 'بيج تيستي', price: 10 },
+  { id: 'dp-tahini', categoryId: 'dips', name: 'طحينة', price: 10 },
+  { id: 'dp-hot', categoryId: 'dips', name: 'هوت صوص', price: 10 },
+  { id: 'dp-ranch', categoryId: 'dips', name: 'رانش', price: 10 },
+  { id: 'dp-pickles', categoryId: 'dips', name: 'مخلل', price: 10 },
+  { id: 'dp-pickled-tomato', categoryId: 'dips', name: 'طماطم مخللة', price: 10 },
 ];
 
-// ---------- خيارات "ظبّط رغيفك" ----------
-// type: 'single' = اختيار واحد | 'multi' = اختيار متعدد
-// price = الزيادة على السعر الأساسي (ج.م) | defaultId = الاختيار الافتراضي
+// ---------- خيارات "ظبّط رغيفك" (للأصناف اللي فيها custom: true) ----------
+// type: 'multi' = اختيار متعدد | price = الزيادة على السعر (ج.م)
+// أسعار الإضافات مطابقة لقسم "الإضافات" في المنيو
 export const customizationGroups = [
   {
-    id: 'bread', label: 'نوع العيش', short: 'عيش', type: 'single', defaultId: 'baladi',
+    id: 'extras', label: 'إضافات داخل الرغيف (بسعر إضافي)', short: 'إضافات', type: 'multi', defaultId: null,
     options: [
-      { id: 'baladi', label: 'بلدي', price: 0 },
-      { id: 'iskandarani', label: 'إسكندراني', price: 5 },
-      { id: 'shami', label: 'شامي', price: 5 },
+      { id: 'mozzarella', label: 'موتزاريلا', price: 20 },
+      { id: 'cheddar', label: 'شيدر', price: 20 },
+      { id: 'roomy', label: 'رومي', price: 20 },
+      { id: 'kiri', label: 'كيري', price: 20 },
+      { id: 'veggies', label: 'خضار', price: 20 },
+      { id: 'meat', label: 'لحوم', price: 30 },
     ],
   },
   {
-    id: 'size', label: 'الحجم', short: 'الحجم', type: 'single', defaultId: 'single',
+    id: 'sauces', label: 'صوصات', short: 'صوصات', type: 'multi', defaultId: null,
     options: [
-      { id: 'single', label: 'سنجل', price: 0 },
-      { id: 'double', label: 'دبل', price: 60 }, // زيادة سعر الدبل
-    ],
-  },
-  {
-    id: 'doneness', label: 'التسوية', short: 'تسوية', type: 'single', defaultId: 'medium',
-    options: [
-      { id: 'crispy', label: 'مقرمش', price: 0 },
-      { id: 'medium', label: 'وسط', price: 0 },
-      { id: 'soft', label: 'طري', price: 0 },
-    ],
-  },
-  {
-    id: 'spice', label: 'مستوى الشطة', short: 'شطة', type: 'single', defaultId: 'mild',
-    options: [
-      { id: 'mild', label: 'بارد', price: 0 },
-      { id: 'spicy', label: 'سبايسي', price: 0 },
-      { id: 'fire', label: 'نار 🌶️', price: 0 },
-    ],
-  },
-  {
-    id: 'extras', label: 'إضافات (بسعر إضافي)', short: 'إضافات', type: 'multi', defaultId: null,
-    options: [
-      { id: 'mozzarella', label: 'جبن موتزاريلا', price: 20 },
-      { id: 'mixcheese', label: 'مكس جبن', price: 15 },
-      { id: 'pastrami', label: 'بسطرمة', price: 25 },
-      { id: 'jalapeno', label: 'هلابينو', price: 8 },
-      { id: 'lamb_fat', label: 'لية ضاني', price: 20 },
+      { id: 'bbq', label: 'باربكيو', price: 10 },
+      { id: 'bigtasty', label: 'بيج تيستي', price: 10 },
+      { id: 'tahini', label: 'طحينة', price: 10 },
+      { id: 'hot', label: 'هوت صوص', price: 10 },
+      { id: 'ranch', label: 'رانش', price: 10 },
     ],
   },
 ];

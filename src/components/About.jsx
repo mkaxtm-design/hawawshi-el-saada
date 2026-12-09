@@ -3,8 +3,7 @@
 // القصة: عدّل النص بحرية. الخريطة: من storeConfig.branch.mapsEmbedQuery
 // ============================================================
 import { Clock, MapPin, MessageCircle, Phone } from 'lucide-react';
-import SmartImage from './SmartImage';
-import { IMAGES } from '../config/images';
+import { ColorLogo } from './Logo';
 import { storeConfig } from '../config/storeConfig';
 import { formatTimeAr, whatsappUrl } from '../utils/helpers';
 
@@ -16,13 +15,10 @@ export default function About() {
     <section id="about" className="mx-auto max-w-6xl scroll-mt-28 px-4 py-12">
       {/* ----- قصتنا ----- */}
       <div className="grid items-center gap-8 md:grid-cols-2">
-        {/* ضع صورة الفرن أو الشيف وهو بيجهز الحواوشي */}
-        <SmartImage
-          src={IMAGES.about.story}
-          label="صورة للفرن أو الشيف وهو بيجهز الحواوشي"
-          size="900x700"
-          className="aspect-[4/3] rounded-3xl shadow-lg"
-        />
+        {/* اللوجو الملون (logo-hero.png) */}
+        <div className="flex justify-center">
+          <ColorLogo className="h-56 md:h-72" />
+        </div>
         <div>
           <h2 className="section-title mb-3">قصة حواوشي السعادة 🥖</h2>
           {/* عدّل نص القصة هنا */}

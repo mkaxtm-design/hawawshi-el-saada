@@ -9,6 +9,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Loader2, MapPin, Navigation, RotateCcw, Store, Truck } from 'lucide-react';
 import { PAYMENT_METHODS, storeConfig } from '../config/storeConfig';
 import { useStore } from '../context/StoreContext';
+import { local, readJson, writeJson } from '../utils/storage';
 import { createOrder, fetchCustomerSummary, validateCoupon } from '../services/dataService';
 import {
   buildWhatsAppMessage, formatPrice, formatTimeAr, friendlyError, isValidPhone, makeCartKey, normalizePhone, whatsappUrl,
@@ -21,13 +22,7 @@ export default function CheckoutPage() {
   const navigate = useNavigate();
 
   // بيانات العميل المحفوظة من آخر مرة
-  const saved = useMemo(() => {
-    try {
-      return JSON.parse(localStorage.getItem(CUSTOMER_KEY)) || {};
-    } catch {
-      return {};
-    }
-  }, []);
+  const saved = useMemo(() => readJson(local, CUSTOMER_KEY, {}), []);
 
   // ---------- الحالة ----------
   const [fulfillment, setFulfillment] = useState('delivery'); // delivery | pickup
@@ -172,7 +167,7 @@ export default function CheckoutPage() {
 
       // رسالة الواتساب للمطعم (فيها رابط الإدارة السحري)
       const waUrl = whatsappUrl(buildWhatsAppMessage({ ...payload, orderNumber }));
-      localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name: name.trim(), phone: cleanPhone, address: address.trim() }));
+      writeJson(local, CUSTOMER_KEY, { name: name.trim(), phone: cleanPhone, address: address.trim() });
       setActiveOrder({ orderNumber, waUrl }); // الأوردر النشط يفضل محفوظ لحد ما يتقفل
       clearCart();
       window.open(waUrl, '_blank'); // لو المتصفح منع النافذة، شاشة التتبع فيها زر بديل

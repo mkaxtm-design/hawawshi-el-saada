@@ -35,11 +35,15 @@ export function formatTimeAr(hhmm) {
 // يعرض وقت ISO بتوقيت القاهرة، مثال "٣:٢٠ م"
 export function formatClock(iso) {
   if (!iso) return '';
-  return new Date(iso).toLocaleTimeString('ar-EG', {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: storeConfig.hours.timezone,
-  });
+  try {
+    return new Date(iso).toLocaleTimeString('ar-EG', {
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZone: storeConfig.hours.timezone,
+    });
+  } catch {
+    return new Date(iso).toLocaleTimeString(); // متصفح قديم لا يدعم التوقيت
+  }
 }
 
 // الدقائق منذ بداية اليوم بتوقيت القاهرة
@@ -63,10 +67,14 @@ const toMinutes = (hhmm) => {
 export function isStoreOpen(date = new Date()) {
   const { open, close, forceOpenForTesting } = storeConfig.hours;
   if (forceOpenForTesting) return true;
-  const now = cairoMinutes(date);
-  const o = toMinutes(open);
-  const c = toMinutes(close);
-  return o < c ? now >= o && now < c : now >= o || now < c;
+  try {
+    const now = cairoMinutes(date);
+    const o = toMinutes(open);
+    const c = toMinutes(close);
+    return o < c ? now >= o && now < c : now >= o || now < c;
+  } catch {
+    return true; // لو المتصفح مش بيدعم حساب التوقيت منقفلش الطلبات بالغلط
+  }
 }
 
 // ---------- التخصيص (ظبّط رغيفك) ----------
@@ -134,10 +142,6 @@ export const isFinalStatus = (s) => s === 'delivered' || s === 'cancelled';
 export const whatsappUrl = (text = '') =>
   `https://wa.me/${storeConfig.contact.whatsappIntl}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 
-// رابط الإدارة السحري: مبني من رابط الموقع الحالي (يعمل على أي دومين)
-export const buildManageLink = (orderNumber) =>
-  `${window.location.origin}${window.location.pathname}#/manage-order/${orderNumber}`;
-
 const PAYMENT_NAMES = { cash: 'كاش عند الاستلام', instapay: 'إنستاباي', wallet: 'محفظة إلكترونية' };
 
 // يبني رسالة الواتساب المنسقة اللي بتوصل للمطعم
@@ -168,9 +172,6 @@ export function buildWhatsAppMessage(o) {
   L.push(`💰 *الإجمالي: ${Math.round(o.total)} ج.م*`);
   L.push(`💳 الدفع: ${PAYMENT_NAMES[o.paymentMethod] || o.paymentMethod}`);
   if (o.notes) L.push(`📝 ملاحظات: ${o.notes}`);
-  L.push('━━━━━━━━━━');
-  L.push('🔗 *لإدارة الطلب (للمطعم):*');
-  L.push(buildManageLink(o.orderNumber));
   return L.join('\n');
 }
 

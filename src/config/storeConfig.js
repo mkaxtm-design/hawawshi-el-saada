@@ -81,9 +81,9 @@ export const storeConfig = {
   loyalty: {
     pointsPerOrder: 25,
     rewards: [
-      { id: 'r50', points: 50, label: 'إضافة مجانية: بطاطس أو طحينة وسلطة', discount: 35 },
-      { id: 'r100', points: 100, label: 'رغيف حواوشي هدية', discount: 85 },
-      { id: 'r200', points: 200, label: 'خصم 200 جنيه على أي أوردر', discount: 200 },
+      { id: 'r50', points: 50, label: 'إضافة مجانية: بطاطس أو صوص', discount: 20 },
+      { id: 'r100', points: 100, label: 'حواوشي موتزاريلا هدية', discount: 55 },
+      { id: 'r200', points: 200, label: 'خصم 100 جنيه على أي أوردر', discount: 100 },
     ],
   },
 
@@ -92,8 +92,8 @@ export const storeConfig = {
   // ---------------------------------------------------------
   cartSessionMinutes: 15, // مدة حفظ السلة بعد آخر تفاعل
   trackingPollSeconds: 8, // كل كام ثانية تتحدث شاشة التتبع تلقائياً
-  buildBannerProductId: 'hw-classic', // المنتج اللي يفتح من بانر "صمم رغيفك بنفسك"
-  upsellIds: ['side-tahini', 'side-pickles', 'side-fries', 'dr-pepsi'], // شريط "كمل أكلتك"
+  buildBannerProductId: 'hw-makhsous', // المنتج اللي يفتح من بانر "صمم رغيفك بنفسك"
+  upsellIds: ['dp-tahini', 'dp-pickles', 'sd-fries', 'sd-fries-cheddar'], // شريط "كمل أكلتك" (ids من menuData.js)
 
   // تقييمات تجريبية لمعاينة التصميم فقط. ⚠️ خلّيها false قبل الإطلاق:
   // الموقع بيعرض تقييمات العملاء المعتمدة من قاعدة البيانات فقط.

@@ -8,6 +8,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { storeConfig } from '../config/storeConfig';
 import { categories as fbCategories, products as fbProducts, customizationGroups } from '../data/menuData';
 import { fetchMenu, fetchZones } from '../services/dataService';
+import { local, readJson, writeJson } from '../utils/storage';
 import { getDefaultSelection, isStoreOpen, makeCartKey, selectionExtra, selectionLabels } from '../utils/helpers';
 
 const StoreContext = createContext(null);
@@ -21,24 +22,14 @@ const SESSION_MS = storeConfig.cartSessionMinutes * 60 * 1000;
 
 // تحميل السلة: لو عدّت 15 دقيقة من آخر تفاعل نمسحها
 function loadCart() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(CART_KEY));
-    if (!raw || Date.now() - raw.ts > SESSION_MS) {
-      localStorage.removeItem(CART_KEY);
-      return [];
-    }
-    return Array.isArray(raw.items) ? raw.items : [];
-  } catch {
+  const raw = readJson(local, CART_KEY, null);
+  if (!raw || Date.now() - raw.ts > SESSION_MS) {
+    local.remove(CART_KEY);
     return [];
   }
+  return Array.isArray(raw.items) ? raw.items : [];
 }
-const loadJson = (key) => {
-  try {
-    return JSON.parse(localStorage.getItem(key));
-  } catch {
-    return null;
-  }
-};
+const loadJson = (key) => readJson(local, key, null);
 
 export function StoreProvider({ children }) {
   // ---------- المنيو والمناطق (نبدأ بالبيانات الاحتياطية فوراً ثم نحدّث من Supabase) ----------
@@ -53,7 +44,7 @@ export function StoreProvider({ children }) {
   const [zoneId, setZoneIdState] = useState(() => loadJson(ZONE_KEY) ?? storeConfig.zones[0].id);
   const setZoneId = (id) => {
     setZoneIdState(id);
-    localStorage.setItem(ZONE_KEY, JSON.stringify(id));
+    writeJson(local, ZONE_KEY, id);
   };
   const zone = zones.find((z) => String(z.id) === String(zoneId)) || zones[0];
 
@@ -71,11 +62,11 @@ export function StoreProvider({ children }) {
   // حفظ السلة مع وقت آخر تفاعل كل ما تتغير
   useEffect(() => {
     if (cart.length === 0) {
-      localStorage.removeItem(CART_KEY);
+      local.remove(CART_KEY);
       return;
     }
     lastActivity.current = Date.now();
-    localStorage.setItem(CART_KEY, JSON.stringify({ items: cart, ts: lastActivity.current }));
+    writeJson(local, CART_KEY, { items: cart, ts: lastActivity.current });
   }, [cart]);
 
   // مسح السلة تلقائياً لو عدّت 15 دقيقة بدون تفاعل
@@ -144,11 +135,11 @@ export function StoreProvider({ children }) {
   const [activeOrder, setActiveOrderState] = useState(() => loadJson(ORDER_KEY));
   const setActiveOrder = (o) => {
     setActiveOrderState(o);
-    localStorage.setItem(ORDER_KEY, JSON.stringify(o));
+    writeJson(local, ORDER_KEY, o);
   };
   const clearActiveOrder = () => {
     setActiveOrderState(null);
-    localStorage.removeItem(ORDER_KEY);
+    local.remove(ORDER_KEY);
   };
 
   // ---------- النوافذ ----------

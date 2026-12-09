@@ -1,32 +1,123 @@
 // ============================================================
-// صفحة رد المطعم السريعة  (/#/manage-order/:orderId)
-// بتفتح من الرابط السحري في رسالة الواتساب على موبايل المطعم.
-// محمية بـ PIN (storeConfig.staffPin). أزرار كبيرة لتحديث الحالة خطوة بخطوة:
+// صفحة المطعم (محمية بـ PIN = storeConfig.staffPin)
+//   /#/manage-order            => قائمة الطلبات (احفظ الرابط ده في موبايل المطعم)
+//   /#/manage-order/:orderId   => تفاصيل طلب واحد + أزرار تحديث الحالة
+// أزرار كبيرة لتحديث الحالة خطوة بخطوة:
 //   تم الاستلام ← في الفرن ← خرج مع الطيار (+ رقم الطيار) ← تم التوصيل وإغلاق الأوردر
 // كل خطوة بتتسجل بتوقيتها في قاعدة البيانات وبتظهر عند العميل في التتبع.
 // عند "تم التوصيل" بتتضاف نقاط الولاء للعميل تلقائياً.
+// ملاحظة: رابط الإدارة مبقاش بيتبعت في رسالة الواتساب (علشان العميل ما يشوفوش).
 // ============================================================
 import { useCallback, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { Lock, Loader2, MapPin, Phone } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { Lock, Loader2, MapPin, Phone, RefreshCw } from 'lucide-react';
 import { LogoMark } from '../components/Logo';
 import { storeConfig } from '../config/storeConfig';
-import { fetchOrderForStaff, setOrderStatus } from '../services/dataService';
+import { session } from '../utils/storage';
+import { fetchOrderForStaff, listOrdersForStaff, setOrderStatus } from '../services/dataService';
 import { formatClock, formatPrice, friendlyError, isFinalStatus, isValidPhone, normalizePhone } from '../utils/helpers';
 
 const PIN_KEY = 'hs_staff_pin'; // محفوظ في sessionStorage (يتمسح بقفل التبويب)
 
+const STATUS_AR = { new: 'جديد 🔔', received: 'تم الاستلام', in_oven: 'في الفرن', out_for_delivery: 'خرج/جاهز', delivered: 'تم التوصيل', cancelled: 'ملغي' };
+
+// الإطار العام للصفحة
+const shell = (children) => (
+  <div className="min-h-screen bg-stone-100">
+    <div className="mx-auto max-w-lg px-4 py-6">
+      <div className="mb-4 flex items-center gap-2 text-xl font-black text-brand">
+        <LogoMark size={36} /> إدارة الطلبات
+      </div>
+      {children}
+    </div>
+  </div>
+);
+
+// ---------- المكوّن الرئيسي: قفل الـ PIN ثم القائمة أو التفاصيل ----------
 export default function ManageOrderPage() {
   const { orderId } = useParams();
-  const [pin, setPin] = useState(() => sessionStorage.getItem(PIN_KEY) || '');
-  const [unlocked, setUnlocked] = useState(() => sessionStorage.getItem(PIN_KEY) === storeConfig.staffPin);
+  const [pin, setPin] = useState(() => session.get(PIN_KEY) || '');
+  const [unlocked, setUnlocked] = useState(() => session.get(PIN_KEY) === storeConfig.staffPin);
   const [pinInput, setPinInput] = useState('');
+  const [error, setError] = useState('');
+
+  const unlock = (e) => {
+    e.preventDefault();
+    if (pinInput === storeConfig.staffPin) {
+      session.set(PIN_KEY, pinInput);
+      setPin(pinInput);
+      setUnlocked(true);
+      setError('');
+    } else {
+      setError('الـ PIN غلط');
+    }
+  };
+
+  if (!unlocked) {
+    return shell(
+      <form onSubmit={unlock} className="card space-y-3 p-5">
+        <div className="flex items-center gap-2 font-black"><Lock className="h-5 w-5" /> أدخل الـ PIN {orderId ? `لفتح الطلب ${orderId}` : 'لفتح الطلبات'}</div>
+        <input value={pinInput} onChange={(e) => setPinInput(e.target.value)} type="password" inputMode="numeric" autoFocus className="input text-center text-2xl tracking-widest" />
+        {error && <p className="text-sm font-bold text-brand">{error}</p>}
+        <button className="btn-primary w-full">فتح</button>
+      </form>
+    );
+  }
+  return orderId ? <OrderView orderId={orderId} pin={pin} /> : <OrdersList pin={pin} />;
+}
+
+// ---------- قائمة الطلبات (تتحدث تلقائياً كل 10 ثواني) ----------
+function OrdersList({ pin }) {
+  const [orders, setOrders] = useState(undefined);
+  const [error, setError] = useState('');
+
+  const load = useCallback(async () => {
+    try {
+      setOrders(await listOrdersForStaff(pin));
+      setError('');
+    } catch (e) {
+      setError(friendlyError(e));
+      setOrders((o) => o || []);
+    }
+  }, [pin]);
+
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 10000);
+    return () => clearInterval(t);
+  }, [load]);
+
+  return shell(
+    <div className="space-y-3">
+      <button onClick={load} className="flex items-center gap-1 text-sm font-bold text-brand"><RefreshCw className="h-4 w-4" /> تحديث</button>
+      {error && <p className="rounded-xl bg-brand-light p-3 text-sm font-bold text-brand">{error}</p>}
+      {orders === undefined && <p className="py-12 text-center text-stone-500">جاري التحميل...</p>}
+      {orders?.length === 0 && <p className="card p-6 text-center text-stone-500">مفيش طلبات لسه.</p>}
+      {orders?.map((o) => (
+        <Link key={o.orderNumber} to={`/manage-order/${o.orderNumber}`} className="card block p-4 transition hover:ring-brand">
+          <div className="flex items-center justify-between">
+            <span className="text-lg font-black">#{o.orderNumber}</span>
+            <span className={`rounded-full px-3 py-0.5 text-sm font-black ${o.status === 'new' ? 'bg-gold text-charcoal' : isFinalStatus(o.status) ? 'bg-stone-200 text-stone-600' : 'bg-green-100 text-green-700'}`}>
+              {STATUS_AR[o.status]}
+            </span>
+          </div>
+          <div className="mt-1 text-sm text-stone-600">
+            {o.customerName} · {o.fulfillmentType === 'delivery' ? o.zoneName : 'استلام من الفرع'} · {formatClock(o.createdAt)}
+          </div>
+          <div className="mt-1 font-black text-brand">{formatPrice(o.total)}</div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+// ---------- تفاصيل طلب واحد ----------
+function OrderView({ orderId, pin }) {
   const [order, setOrder] = useState(undefined); // undefined = بيحمّل | null = مش موجود
   const [courier, setCourier] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  // تحميل بيانات الأوردر (بعد فتح القفل)
   const load = useCallback(async () => {
     try {
       setOrder(await fetchOrderForStaff(orderId, pin));
@@ -37,21 +128,8 @@ export default function ManageOrderPage() {
   }, [orderId, pin]);
 
   useEffect(() => {
-    if (unlocked) load();
-  }, [unlocked, load]);
-
-  // فتح القفل بالـ PIN
-  const unlock = (e) => {
-    e.preventDefault();
-    if (pinInput === storeConfig.staffPin) {
-      sessionStorage.setItem(PIN_KEY, pinInput);
-      setPin(pinInput);
-      setUnlocked(true);
-      setError('');
-    } else {
-      setError('الـ PIN غلط');
-    }
-  };
+    load();
+  }, [load]);
 
   // تنفيذ تغيير الحالة
   const update = async (status) => {
@@ -69,35 +147,14 @@ export default function ManageOrderPage() {
     return setBusy(false);
   };
 
-  const shell = (children) => (
-    <div className="min-h-screen bg-stone-100">
-      <div className="mx-auto max-w-lg px-4 py-6">
-        <div className="mb-4 flex items-center gap-2 text-xl font-black text-brand">
-          <LogoMark size={36} /> إدارة الطلبات
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-
-  // ---------- شاشة الـ PIN ----------
-  if (!unlocked) {
-    return shell(
-      <form onSubmit={unlock} className="card space-y-3 p-5">
-        <div className="flex items-center gap-2 font-black"><Lock className="h-5 w-5" /> أدخل الـ PIN لفتح الطلب {orderId}</div>
-        <input value={pinInput} onChange={(e) => setPinInput(e.target.value)} type="password" inputMode="numeric" autoFocus className="input text-center text-2xl tracking-widest" />
-        {error && <p className="text-sm font-bold text-brand">{error}</p>}
-        <button className="btn-primary w-full">فتح</button>
-      </form>
-    );
-  }
   if (order === undefined) return shell(<p className="py-16 text-center text-stone-500">جاري التحميل...</p>);
   if (order === null) {
     return shell(
       <div className="card p-5 text-center">
         <p className="font-black">الأوردر {orderId} مش موجود</p>
         {error && <p className="mt-2 text-sm font-bold text-brand">{error}</p>}
-        <p className="mt-2 text-sm text-stone-500">لو شغال بدون Supabase، افتح الرابط على نفس المتصفح اللي اتعمل منه الطلب.</p>
+        <p className="mt-2 text-sm text-stone-500">لو شغال بدون Supabase، افتح الصفحة على نفس المتصفح اللي اتعمل منه الطلب.</p>
+        <Link to="/manage-order" className="btn-outline mt-3">كل الطلبات</Link>
       </div>
     );
   }
@@ -116,6 +173,7 @@ export default function ManageOrderPage() {
 
   return shell(
     <div className="space-y-4">
+      <Link to="/manage-order" className="text-sm font-bold text-brand">← كل الطلبات</Link>
       {/* رأس الطلب */}
       <div className="card p-4">
         <div className="flex items-center justify-between">

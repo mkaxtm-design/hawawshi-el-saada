@@ -4,7 +4,8 @@
 //   /#/                          الصفحة الرئيسية
 //   /#/checkout                  إتمام الطلب
 //   /#/track , /#/track/:query   تتبع الطلب (برقم الأوردر أو الموبايل)
-//   /#/manage-order/:orderId     صفحة المطعم (بدون هيدر/فوتر)
+//   /#/manage-order              قائمة طلبات المطعم (بدون هيدر/فوتر)
+//   /#/manage-order/:orderId     تفاصيل طلب للمطعم
 // ============================================================
 import { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
@@ -47,6 +48,7 @@ export default function App() {
       <ScrollToTop />
       <Routes>
         {/* صفحة المطعم: مستقلة بدون هيدر الموقع */}
+        <Route path="/manage-order" element={<ManageOrderPage />} />
         <Route path="/manage-order/:orderId" element={<ManageOrderPage />} />
 
         <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />

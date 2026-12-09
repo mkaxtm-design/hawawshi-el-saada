@@ -15,6 +15,7 @@ import { supabase, isSupabaseConfigured } from './supabaseClient';
 import { storeConfig } from '../config/storeConfig';
 import { categories as fbCategories, products as fbProducts, customizationGroups, GROUP_META, sampleReviews } from '../data/menuData';
 import { normalizePhone } from '../utils/helpers';
+import { local, readJson, writeJson } from '../utils/storage';
 
 export const dataMode = isSupabaseConfigured ? 'supabase' : 'local';
 
@@ -25,14 +26,8 @@ const LS = {
   reviews: 'hs_local_reviews',
   counter: 'hs_local_counter',
 };
-const read = (key, fallback) => {
-  try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback;
-  } catch {
-    return fallback;
-  }
-};
-const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+const read = (key, fallback) => readJson(local, key, fallback);
+const write = (key, value) => writeJson(local, key, value);
 
 // يشغّل دالة RPC على Supabase ويرمي الخطأ لو حصل
 async function rpc(fn, args) {
@@ -63,7 +58,8 @@ export async function fetchMenu() {
       id: x.slug,
       categoryId: catSlugById[x.category_id],
       name: x.name,
-      description: x.description || '',
+      description: x.ingredients || x.description || '',
+      isNew: Boolean(x.is_new),
       price: Number(x.price),
       tags: x.tags || [],
       bestSeller: x.is_best_seller,
@@ -225,6 +221,15 @@ export async function fetchOrderForStaff(orderNumber, pin) {
   if (dataMode === 'supabase') return rpc('get_order_for_staff', { p_order_number: orderNumber, p_pin: pin });
   checkPinLocal(pin);
   return read(LS.orders, []).find((o) => o.orderNumber === orderNumber) || null;
+}
+
+// قائمة طلبات المطعم (الشغالة أولاً ثم آخر طلبات اليومين) - محمية بالـ PIN
+export async function listOrdersForStaff(pin) {
+  if (dataMode === 'supabase') return (await rpc('list_orders_for_staff', { p_pin: pin })) || [];
+  checkPinLocal(pin);
+  const active = (o) => o.status !== 'delivered' && o.status !== 'cancelled';
+  const all = [...read(LS.orders, [])].reverse();
+  return [...all.filter(active), ...all.filter((o) => !active(o))].slice(0, 60);
 }
 
 // تحديث حالة الطلب. عند "delivered" تتضاف نقاط الولاء للعميل تلقائياً.
